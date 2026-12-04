@@ -88,3 +88,37 @@ its art box). New entry.png: 51,510 bytes (was 47,682), SHA-256
   to the panels rather than by precise geography.
 - Scenes are simple editorial illustrations drawn from primitives, as
   required by the no-external-assets rule.
+
+## Round 3 fix
+
+Bug: the output block at the end of main.ts wrote the PNG twice — once
+to the configured output path and once to path.join(process.cwd(),
+"entry.png"). The grading sandbox runs the program with working
+directory "/" on a read-only filesystem (repo mounted read-only,
+writable output only via the MAKEFUN_OUTPUT_DIR env var), so the
+working-directory write threw, the program exited 1, and the run was
+rejected. The local kit check passed because the local working
+directory is writable. The block also defaulted the output directory
+to "/output" with a working-directory fallback based on an existence
+check, which is wrong in the sandbox.
+
+Fix (output logic only, in two separate edits; no drawing, text,
+story, palette or layout code touched):
+1. outDir is now process.env.MAKEFUN_OUTPUT_DIR when set, otherwise
+   the directory containing main.ts itself, resolved from
+   import.meta.url; outPath is simply path.join(outDir, "entry.png").
+2. The working-directory write was removed entirely, and after the
+   single write the program runs fs.chmodSync(outPath, 0o644) so the
+   file is world-readable in the sandbox.
+
+Verified after the fix: normal local run exits 0; two consecutive
+runs are byte-identical; a grader simulation (main.ts alone in a
+read-only 0444/0555 directory, run with cwd "/" and again with cwd
+set to the read-only directory itself, MAKEFUN_OUTPUT_DIR pointing
+at a fresh writable directory, TZ=UTC) exits 0 and produces
+entry.png in the output directory only, mode 0644. In all runs the
+PNG is unchanged: 51,510 bytes, SHA-256
+23f5dfcd6c0968620bb74810bac3e2a26323599ec655aeac1430aaf6f48694e3.
+A full-file scan confirms the only filesystem operations left are
+mkdirSync (output dir, recursive, errors ignored), the single
+writeFileSync, and chmodSync; the program reads no external files.

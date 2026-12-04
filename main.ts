@@ -621,9 +621,9 @@ const raw = Buffer.alloc((W * 3 + 1) * H);
 for (let yy = 0; yy < H; yy++) { raw[yy * (W * 3 + 1)] = 0; Buffer.from(buf.buffer, yy * W * 3, W * 3).copy(raw, yy * (W * 3 + 1) + 1); }
 const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4); ihdr[8] = 8; ihdr[9] = 2;
 const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", zlib.deflateSync(raw, { level: 9 })), chunk("IEND", Buffer.alloc(0))]);
-const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+const outDir = process.env.MAKEFUN_OUTPUT_DIR || path.dirname(decodeURIComponent(new URL(import.meta.url).pathname));
 try { fs.mkdirSync(outDir, { recursive: true }); } catch {}
-const outPath = outDir === "/output" && !fs.existsSync("/output") ? path.join(process.cwd(), "entry.png") : path.join(outDir, "entry.png");
+const outPath = path.join(outDir, "entry.png");
 fs.writeFileSync(outPath, png);
-fs.writeFileSync(path.join(process.cwd(), "entry.png"), png);
+fs.chmodSync(outPath, 0o644);
 console.log("wrote", outPath, png.length);
