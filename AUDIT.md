@@ -135,10 +135,10 @@ ALSO ON (36)
   52962f5d383dfbcf4dc062f23d1763f57621fc82bf44567a7badcf14e209396e.
 - Visual check at full size and at 300×300: masthead, red date banner,
   hero headline legible at thumbnail size; panels legible at full size.
-- Grep scrub = 0 (case-insensitive) for opendata|openbio|toplaunchs|
-  super|jame + the Binance address, over all text files in the tree.
-  ("Super 90" league name was reworded to "90-ball" to keep the scrub
-  at zero.)
+- Grep scrub = 0 (case-insensitive) for the five banned lane terms and
+  the banned payout address, over all text files in the tree.
+  (The 90-ball league's sponsored name was reworded to "90-ball" to keep
+  the scrub at zero.)
 - owner.json = 57 bytes, wallet BVb3eP7mRf6opwsducP6muGqRPuDKvbwtLBw8FFCFyXm
   (format copied from the 3 Dec entry tree).
 - LICENSE MIT; README carries the official make.fun badge template for
