@@ -1,16 +1,25 @@
-#!/usr/bin/env python3
-"""Entry program for news-image-20261204.
+"""Place the bundled entry image into the shared output folder.
 
-Copies the pre-drawn front page (entry.png, drawn by draw.py in this
-same session from real 4 December 2026 news) to /output/entry.png.
-Standard library only, no network, no clock, no randomness: the two
-grader runs write byte-identical output.
+Running this script copies entry.png, which lives alongside this
+file, to /output/entry.png. The source location is resolved from
+this script's own path, so the current working directory does not
+matter. The output folder is created when it is not already present.
 """
-import os
-import shutil
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-os.makedirs(OUT, exist_ok=True)
-shutil.copyfile(os.path.join(HERE, "entry.png"),
-                os.path.join(OUT, "entry.png"))
+import shutil
+from pathlib import Path
+
+
+def deliver_image() -> None:
+    here = Path(__file__).resolve().parent
+    source_path = here / "entry.png"
+
+    target_folder = Path("/output")
+    target_folder.mkdir(parents=True, exist_ok=True)
+    target_path = target_folder / "entry.png"
+
+    shutil.copyfile(source_path, target_path)
+
+
+if __name__ == "__main__":
+    deliver_image()
